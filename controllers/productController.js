@@ -1,5 +1,16 @@
 
 const Product = require("../models/Product");
+const {
+    normalizeImageUrl,
+    normalizeImageUrls,
+} = require("../utils/normalizeImageUrls");
+
+const ensureValidProductId = (id, res) => {
+    if (!/^[0-9a-f]{24}$/i.test(id)) {
+        res.status(400);
+        throw new Error("Invalid product ID");
+    }
+};
 
 // Get suitable online image according to product name
 const getProductImage = (name) => {
@@ -107,7 +118,7 @@ const getProducts = async (req, res, next) => {
             .populate("category", "name")
             .sort(sortOption);
 
-        res.status(200).json(products);
+        res.status(200).json(normalizeImageUrls(req, products));
     } catch (error) {
         next(error);
     }
@@ -117,6 +128,8 @@ const getProducts = async (req, res, next) => {
 // GET SINGLE PRODUCT
 const getProductById = async (req, res, next) => {
     try {
+        ensureValidProductId(req.params.id, res);
+
         const product = await Product.findById(req.params.id)
             .populate("category", "name");
 
@@ -125,7 +138,7 @@ const getProductById = async (req, res, next) => {
             throw new Error("Product not found");
         }
 
-        res.status(200).json(product);
+        res.status(200).json(normalizeImageUrls(req, product));
     } catch (error) {
         next(error);
     }
@@ -154,13 +167,13 @@ const createProduct = async (req, res, next) => {
             name,
             description,
             price,
-            image: image || getProductImage(name),
+            image: normalizeImageUrl(req, image || getProductImage(name)),
             category,
             stock,
             isFeatured,
         });
 
-        res.status(201).json(product);
+        res.status(201).json(normalizeImageUrls(req, product));
     } catch (error) {
         next(error);
     }
@@ -170,6 +183,8 @@ const createProduct = async (req, res, next) => {
 // UPDATE PRODUCT
 const updateProduct = async (req, res, next) => {
     try {
+        ensureValidProductId(req.params.id, res);
+
         const product = await Product.findById(req.params.id);
 
         if (!product) {
@@ -192,7 +207,10 @@ const updateProduct = async (req, res, next) => {
         if (price !== undefined) product.price = price;
 
         if (image !== undefined) {
-            product.image = image || getProductImage(name || product.name);
+            product.image = normalizeImageUrl(
+                req,
+                image || getProductImage(name || product.name)
+            );
         }
 
         if (category !== undefined) product.category = category;
@@ -201,7 +219,7 @@ const updateProduct = async (req, res, next) => {
 
         const updatedProduct = await product.save();
 
-        res.status(200).json(updatedProduct);
+        res.status(200).json(normalizeImageUrls(req, updatedProduct));
     } catch (error) {
         next(error);
     }
@@ -211,6 +229,8 @@ const updateProduct = async (req, res, next) => {
 // DELETE PRODUCT
 const deleteProduct = async (req, res, next) => {
     try {
+        ensureValidProductId(req.params.id, res);
+
         const product = await Product.findById(req.params.id);
 
         if (!product) {

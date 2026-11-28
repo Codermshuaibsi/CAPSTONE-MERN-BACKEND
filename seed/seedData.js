@@ -47,7 +47,7 @@ const seedDatabase = async () => {
                 description:
                     name + " from our " + group.category + " collection. Good quality at a fair price.",
                 price,
-                image: "http://localhost:5000/images/" + slug(name) + ".jpg",
+                image: "/images/" + slug(name) + ".jpg",
                 category: category._id,
                 stock: rand(10, 100),
                 isFeatured: index < 2,

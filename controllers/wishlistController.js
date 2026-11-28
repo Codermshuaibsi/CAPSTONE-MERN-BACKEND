@@ -1,5 +1,6 @@
 const Wishlist = require("../models/Wishlist");
 const Product = require("../models/Product");
+const { normalizeImageUrls } = require("../utils/normalizeImageUrls");
 
 // Helper: get the wishlist of a user with full product details
 const getPopulatedWishlist = async (userId) => {
@@ -21,7 +22,7 @@ const getWishlist = async (req, res, next) => {
             return res.status(200).json({ products: [] });
         }
 
-        res.status(200).json(wishlist);
+        res.status(200).json(normalizeImageUrls(req, wishlist));
     } catch (error) {
         next(error);
     }
@@ -64,7 +65,7 @@ const addToWishlist = async (req, res, next) => {
         await wishlist.save();
 
         const updatedWishlist = await getPopulatedWishlist(req.user._id);
-        res.status(200).json(updatedWishlist);
+        res.status(200).json(normalizeImageUrls(req, updatedWishlist));
     } catch (error) {
         next(error);
     }
@@ -87,7 +88,7 @@ const removeFromWishlist = async (req, res, next) => {
         await wishlist.save();
 
         const updatedWishlist = await getPopulatedWishlist(req.user._id);
-        res.status(200).json(updatedWishlist);
+        res.status(200).json(normalizeImageUrls(req, updatedWishlist));
     } catch (error) {
         next(error);
     }

@@ -1,6 +1,10 @@
 const Order = require("../models/Order");
 const Cart = require("../models/Cart");
 const Product = require("../models/Product");
+const {
+    normalizeImageUrl,
+    normalizeImageUrls,
+} = require("../utils/normalizeImageUrls");
 
 // @desc    Place a new order from the logged in user's cart
 // @route   POST /api/orders
@@ -67,7 +71,7 @@ const createOrder = async (req, res, next) => {
             orderItems.push({
                 product: product._id,
                 name: product.name,
-                image: product.image,
+                image: normalizeImageUrl(req, product.image),
                 price: product.price,
                 quantity: item.quantity,
             });
@@ -96,7 +100,7 @@ const createOrder = async (req, res, next) => {
         cart.items = [];
         await cart.save();
 
-        res.status(201).json(order);
+        res.status(201).json(normalizeImageUrls(req, order));
     } catch (error) {
         next(error);
     }
@@ -110,7 +114,7 @@ const getMyOrders = async (req, res, next) => {
         const orders = await Order.find({ user: req.user._id }).sort({
             createdAt: -1,
         });
-        res.status(200).json(orders);
+        res.status(200).json(normalizeImageUrls(req, orders));
     } catch (error) {
         next(error);
     }
@@ -124,7 +128,7 @@ const getAllOrders = async (req, res, next) => {
         const orders = await Order.find()
             .populate("user", "name email phone")
             .sort({ createdAt: -1 });
-        res.status(200).json(orders);
+        res.status(200).json(normalizeImageUrls(req, orders));
     } catch (error) {
         next(error);
     }
@@ -163,7 +167,7 @@ const updateOrderStatus = async (req, res, next) => {
         }
 
         const updatedOrder = await order.save();
-        res.status(200).json(updatedOrder);
+        res.status(200).json(normalizeImageUrls(req, updatedOrder));
     } catch (error) {
         next(error);
     }

@@ -1,5 +1,6 @@
 const Cart = require("../models/Cart");
 const Product = require("../models/Product");
+const { normalizeImageUrls } = require("../utils/normalizeImageUrls");
 
 // Helper: get the cart of a user with full product details
 const getPopulatedCart = async (userId) => {
@@ -21,7 +22,7 @@ const getCart = async (req, res, next) => {
             return res.status(200).json({ items: [] });
         }
 
-        res.status(200).json(cart);
+        res.status(200).json(normalizeImageUrls(req, cart));
     } catch (error) {
         next(error);
     }
@@ -78,7 +79,7 @@ const addToCart = async (req, res, next) => {
         await cart.save();
 
         const updatedCart = await getPopulatedCart(req.user._id);
-        res.status(200).json(updatedCart);
+        res.status(200).json(normalizeImageUrls(req, updatedCart));
     } catch (error) {
         next(error);
     }
@@ -125,7 +126,7 @@ const updateCartItem = async (req, res, next) => {
         await cart.save();
 
         const updatedCart = await getPopulatedCart(req.user._id);
-        res.status(200).json(updatedCart);
+        res.status(200).json(normalizeImageUrls(req, updatedCart));
     } catch (error) {
         next(error);
     }
@@ -148,7 +149,7 @@ const removeFromCart = async (req, res, next) => {
         await cart.save();
 
         const updatedCart = await getPopulatedCart(req.user._id);
-        res.status(200).json(updatedCart);
+        res.status(200).json(normalizeImageUrls(req, updatedCart));
     } catch (error) {
         next(error);
     }
